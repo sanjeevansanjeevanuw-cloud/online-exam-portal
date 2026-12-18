@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Exam Portal</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg,#141e30,#243b55);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    background: white;
+    width: 100%;
+    max-width: 650px;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px #0005;
+}
+
+h1 {
+    text-align: center;
+    color: #243b55;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    text-align: center;
+    color: gray;
+    margin-bottom: 25px;
+}
+
+input[type="text"] {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    margin: 15px 0;
+}
+
+button {
+    background: #2563eb;
+    color: white;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-top: 15px;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+#exam, #result {
+    display: none;
+}
+
+.timer {
+    text-align: right;
+    color: red;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.question {
+    margin-bottom: 22px;
+    padding: 15px;
+    background: #f3f6fc;
+    border-radius: 8px;
+}
+
+.question p {
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.question label {
+    display: block;
+    margin: 9px 0;
+    cursor: pointer;
+}
+
+#result {
+    text-align: center;
+}
+
+.score {
+    font-size: 35px;
+    color: #16a34a;
+    margin: 20px;
+}
+
+.footer {
+    text-align: center;
+    color: gray;
+    margin-top: 20px;
+    font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div id="home">
+    <h1>🎓 Online Exam Portal</h1>
+    <p class="subtitle">Welcome to the Student Examination System</p>
+
+    <h3>Student Registration</h3>
+    <input type="text" id="studentName"
+    placeholder="Enter your name">
+
+    <button onclick="startExam()">Start Exam</button>
+
+    <div class="footer">Online Examination System | Student Portal</div>
+</div>
+
+<div id="exam">
+    <h1>Online Examination</h1>
+    <p id="welcome"></p>
+    <div class="timer">Time Left: <span id="time">05:00</span></div>
+
+    <form id="examForm">
+
+    <div class="question">
+        <p>1. What does HTML stand for?</p>
+        <label><input type="radio" name="q1" value="a"> Hyper Text Markup Language</label>
+        <label><input type="radio" name="q1" value="b"> High Text Machine Language</label>
+        <label><input type="radio" name="q1" value="c"> Hyper Transfer Markup Language</label>
+    </div>
+
+    <div class="question">
+        <p>2. Which language is used for styling web pages?</p>
+        <label><input type="radio" name="q2" value="a"> Python</label>
+        <label><input type="radio" name="q2" value="b"> CSS</label>
+        <label><input type="radio" name="q2" value="c"> Java</label>
+    </div>
+
+    <div class="question">
+        <p>3. Which company developed Java?</p>
+        <label><input type="radio" name="q3" value="a"> Microsoft</label>
+        <label><input type="radio" name="q3" value="b"> Google</label>
+        <label><input type="radio" name="q3" value="c"> Sun Microsystems</label>
+    </div>
+
+    <div class="question">
+        <p>4. Which tag is used to create a hyperlink?</p>
+        <label><input type="radio" name="q4" value="a"> &lt;a&gt;</label>
+        <label><input type="radio" name="q4" value="b"> &lt;p&gt;</label>
+        <label><input type="radio" name="q4" value="c"> &lt;h1&gt;</label>
+    </div>
+
+    <div class="question">
+        <p>5. Which language is mainly used for web interactivity?</p>
+        <label><input type="radio" name="q5" value="a"> HTML</label>
+        <label><input type="radio" name="q5" value="b"> JavaScript</label>
+        <label><input type="radio" name="q5" value="c"> CSS</label>
+    </div>
+
+    <button type="button" onclick="submitExam()">Submit Exam</button>
+    </form>
+</div>
+
+<div id="result">
+    <h1>🎉 Exam Completed!</h1>
+    <p id="studentResult"></p>
+    <div class="score" id="score"></div>
+    <p id="message"></p>
+    <button onclick="location.reload()">Take Again</button>
+</div>
+
+</div>
+
+<script>
+let student = "";
+let seconds = 300;
+let timer;
+
+function startExam() {
+    student = document.getElementById("studentName").value.trim();
+
+    if (student === "") {
+        alert("Please enter your name!");
+        return;
+    }
+
+    document.getElementById("home").style.display = "none";
+    document.getElementById("exam").style.display = "block";
+    document.getElementById("welcome").innerText =
+        "Student Name: " + student;
+
+    timer = setInterval(updateTimer, 1000);
+}
+
+function updateTimer() {
+    seconds--;
+
+    let min = Math.floor(seconds / 60);
+    let sec = seconds % 60;
+
+    document.getElementById("time").innerText =
+        String(min).padStart(2, "0") + ":" +
+        String(sec).padStart(2, "0");
+
+    if (seconds <= 0) {
+        clearInterval(timer);
+        submitExam();
+    }
+}
+
+function submitExam() {
+    clearInterval(timer);
+
+    let answers = {
+        q1: "a",
+        q2: "b",
+        q3: "c",
+        q4: "a",
+        q5: "b"
+    };
+
+    let score = 0;
+
+    for (let q in answers) {
+        let selected = document.querySelector(
+            'input[name="' + q + '"]:checked'
+        );
+
+        if (selected && selected.value === answers[q]) {
+            score++;
+        }
+    }
+
+    document.getElementById("exam").style.display = "none";
+    document.getElementById("result").style.display = "block";
+
+    document.getElementById("studentResult").innerText =
+        "Student Name: " + student;
+
+    document.getElementById("score").innerText =
+        score + " / 5";
+
+    document.getElementById("message").innerText =
+        score >= 3 ? "Excellent! Well Done!" : "Keep Practicing!";
+}
+</script>
+
+</body>
+</html>
